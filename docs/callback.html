@@ -18,9 +18,15 @@
 <p><small>Questa pagina non salva né invia i parametri ricevuti: li inoltra solo all'app sul tuo dispositivo.</small></p>
 <script>
   // Inoltra code/state/error all'app tramite lo schema personalizzato homebanking://callback
-  var target = "homebanking://callback" + window.location.search;
+  // Su Android Chrome l'URL "intent:" è più affidabile dello schema personalizzato.
+  var q = window.location.search;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var target = isAndroid
+    ? "intent://callback" + q + "#Intent;scheme=homebanking;package=it.home.banking;end"
+    : "homebanking://callback" + q;
   document.getElementById("open").href = target;
-  window.location.replace(target);
+  // Tentativo automatico (alcuni browser lo bloccano senza un tocco: in tal caso usare il pulsante).
+  setTimeout(function () { window.location.href = target; }, 300);
 </script>
 </body>
 </html>
